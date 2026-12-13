@@ -53,7 +53,7 @@ const loading = ref(false);
 const showMfaView = ref(false);
 const emailOrLdapLoginId = ref('');
 const password = ref('');
-const rememberMe = ref(true);
+const rememberMe = ref(false);
 const reportError = ref(false);
 
 // SSO (SAML or OIDC) is the active login method: lead with it and keep the
@@ -160,7 +160,7 @@ const formConfig: IFormBoxConfig = reactive({
 		},
 		{
 			name: 'rememberMe',
-			initialValue: true,
+			initialValue: false,
 			properties: {
 				label: locale.baseText('auth.signin.rememberMe'),
 				type: 'checkbox',
@@ -324,7 +324,7 @@ const onFormChanged = (toForm: string) => {
 const cacheCredentials = (form: EmailOrLdapLoginIdAndPassword) => {
 	emailOrLdapLoginId.value = form.emailOrLdapLoginId;
 	password.value = form.password;
-	rememberMe.value = form.rememberMe ?? true;
+	rememberMe.value = form.rememberMe ?? false;
 };
 </script>
 
