@@ -1,20 +1,12 @@
 version: 2
 
-# Le fork n'avait aucune configuration Dependabot (les mises à jour de sécurité
-# étaient désactivées côté dépôt).
+# Les mises à jour de sécurité npm passent par le réglage du dépôt
+# (Dependabot alerts + security updates), pas par ce fichier : sur un monorepo
+# de cette taille, des mises à jour de version généreraient des PR ingérables.
+# On ne suit donc ici que les actions GitHub.
 updates:
-  - package-ecosystem: 'npm'
-    directory: '/'
-    schedule:
-      interval: 'weekly'
-    open-pull-requests-limit: 5
-    groups:
-      all-dependencies:
-        patterns:
-          - '*'
-
   - package-ecosystem: 'github-actions'
     directory: '/'
     schedule:
       interval: 'weekly'
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 3
