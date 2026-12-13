@@ -3,6 +3,9 @@ import { z } from 'zod/v4';
 import { Config, Env, Nested } from '../decorators';
 import { PasswordConfig } from './password.config';
 
+/** Upper bound for the opt-in "remember me" session, ten years, in hours. */
+const MAX_REMEMBER_ME_HOURS = 87600;
+
 @Config
 class SmtpAuth {
 	/** SMTP login username */
@@ -164,6 +167,15 @@ export class UserManagementConfig {
 		if (this.jwtRefreshTimeoutHours >= this.jwtSessionDurationHours) {
 			console.warn(INVALID_JWT_REFRESH_TIMEOUT_WARNING);
 			this.jwtRefreshTimeoutHours = 0;
+		}
+		// A bad env value must not turn into a NaN lifetime or an endless session.
+		if (
+			!Number.isFinite(this.rememberMeJwtSessionDurationHours) ||
+			this.rememberMeJwtSessionDurationHours <= 0
+		) {
+			this.rememberMeJwtSessionDurationHours = 8760;
+		} else if (this.rememberMeJwtSessionDurationHours > MAX_REMEMBER_ME_HOURS) {
+			this.rememberMeJwtSessionDurationHours = MAX_REMEMBER_ME_HOURS;
 		}
 	}
 }
