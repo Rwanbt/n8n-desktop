@@ -138,6 +138,10 @@ export class UserManagementConfig {
 	@Env('N8N_USER_MANAGEMENT_JWT_DURATION_HOURS')
 	jwtSessionDurationHours: number = 168;
 
+	/** How long (in hours) a "remember me" session stays valid. */
+	@Env('N8N_REMEMBER_ME_JWT_DURATION_HOURS')
+	rememberMeJwtSessionDurationHours: number = 8760;
+
 	/**
 	 * Security Control: Invite Link Exposure Prevention
 	 *

@@ -77,7 +77,7 @@ export class AuthController {
 		res: Response,
 		@Body payload: LoginRequestDto,
 	): Promise<PublicUser | undefined> {
-		const { emailOrLdapLoginId, password, mfaCode, mfaRecoveryCode } = payload;
+		const { emailOrLdapLoginId, password, mfaCode, mfaRecoveryCode, rememberMe } = payload;
 
 		const currentAuthenticationMethod = getCurrentAuthenticationMethod();
 		this.validateEmailFormat(currentAuthenticationMethod, emailOrLdapLoginId);
@@ -100,7 +100,15 @@ export class AuthController {
 
 		await this.validateMfa(person, mfaCode, mfaRecoveryCode, usedAuthenticationMethod);
 
-		this.authService.issueCookie(res, person, person.mfaEnabled, req.browserId);
+		this.authService.issueCookie(
+			res,
+			person,
+			person.mfaEnabled,
+			req.browserId,
+			undefined,
+			undefined,
+			rememberMe,
+		);
 
 		this.eventService.emit('user-logged-in', {
 			user: person,

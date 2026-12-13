@@ -12,4 +12,6 @@ export class LoginRequestDto extends Z.class({
 	password: z.string().min(1),
 	mfaCode: z.string().optional(),
 	mfaRecoveryCode: z.string().optional(),
+	/** Keep the session alive for the long "remember me" duration instead of the default one. */
+	rememberMe: z.boolean().optional(),
 }) {}

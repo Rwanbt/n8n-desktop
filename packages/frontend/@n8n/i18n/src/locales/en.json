@@ -662,6 +662,7 @@
 	"auth.setup.settingUpOwnerError": "Problem setting up owner",
 	"auth.setup.setupOwner": "Set up owner account",
 	"auth.signin": "Sign in",
+	"auth.signin.rememberMe": "Remember me for 1 year",
 	"auth.signin.error": "Problem logging in",
 	"auth.signin.accessDenied.title": "You don't have access to n8n",
 	"auth.signin.accessDenied": "Your role or permissions do not currently give you access to n8n. Please speak to your administrator if you think this is incorrect.",

@@ -37,6 +37,8 @@ interface AuthJwtPayload {
 	usedMfa?: boolean;
 	/** This indicates if the session originated from an embed login (cross-site cookie required) */
 	isEmbed?: boolean;
+	/** This indicates the person asked for the long-lived "remember me" session */
+	rememberMe?: boolean;
 }
 
 interface IssuedJWT extends AuthJwtPayload {
@@ -54,7 +56,7 @@ interface IssuedJWT extends AuthJwtPayload {
  */
 function isIssuedJWT(payload: unknown): payload is IssuedJWT {
 	if (!isRecord(payload)) return false;
-	const { id, hash, exp, browserId, usedMfa, isEmbed } = payload;
+	const { id, hash, exp, browserId, usedMfa, isEmbed, rememberMe } = payload;
 	return (
 		typeof id === 'string' &&
 		id.length > 0 &&
@@ -62,7 +64,8 @@ function isIssuedJWT(payload: unknown): payload is IssuedJWT {
 		Number.isFinite(exp) &&
 		(browserId === undefined || typeof browserId === 'string') &&
 		(usedMfa === undefined || typeof usedMfa === 'boolean') &&
-		(isEmbed === undefined || typeof isEmbed === 'boolean')
+		(isEmbed === undefined || typeof isEmbed === 'boolean') &&
+		(rememberMe === undefined || typeof rememberMe === 'boolean')
 	);
 }
 
@@ -363,8 +366,9 @@ export class AuthService {
 		browserId?: string,
 		isEmbed?: boolean,
 		cookieOverrides?: { sameSite?: 'strict' | 'lax' | 'none'; secure?: boolean },
+		rememberMe?: boolean,
 	) {
-		this.setAuthCookie(res, person, usedMfa, browserId, isEmbed, cookieOverrides);
+		this.setAuthCookie(res, person, usedMfa, browserId, isEmbed, cookieOverrides, rememberMe);
 		this.eventService.emit('experiment-user-first-login', { userId: person.id, at: Date.now() });
 	}
 	// EOF Experiment cleanup
@@ -377,6 +381,7 @@ export class AuthService {
 		browserId?: string,
 		isEmbed?: boolean,
 		cookieOverrides?: { sameSite?: 'strict' | 'lax' | 'none'; secure?: boolean },
+		rememberMe?: boolean,
 	) {
 		// TODO: move this check to the login endpoint in AuthController
 		// If the instance has exceeded its user quota, prevent non-owners from logging in
@@ -386,26 +391,33 @@ export class AuthService {
 			throw new ForbiddenError(RESPONSE_ERROR_MESSAGES.USERS_QUOTA_REACHED);
 		}
 
-		const token = this.issueJWT(person, usedMfa, browserId, isEmbed);
+		const token = this.issueJWT(person, usedMfa, browserId, isEmbed, rememberMe);
 		const { samesite, secure } = this.globalConfig.auth.cookie;
 		res.cookie(AUTH_COOKIE_NAME, token, {
-			maxAge: this.jwtExpiration * Time.seconds.toMilliseconds,
+			maxAge: this.jwtExpirationFor(rememberMe) * Time.seconds.toMilliseconds,
 			httpOnly: true,
 			sameSite: cookieOverrides?.sameSite ?? samesite,
 			secure: cookieOverrides?.secure ?? secure,
 		});
 	}
 
-	issueJWT(person: Person, usedMfa: boolean = false, browserId?: string, isEmbed?: boolean) {
+	issueJWT(
+		person: Person,
+		usedMfa: boolean = false,
+		browserId?: string,
+		isEmbed?: boolean,
+		rememberMe?: boolean,
+	) {
 		const payload: AuthJwtPayload = {
 			id: person.id,
 			hash: this.createJWTHash(person),
 			browserId: browserId && this.hash(browserId),
 			usedMfa,
 			...(isEmbed && { isEmbed }),
+			...(rememberMe && { rememberMe }),
 		};
 		return this.jwtService.sign('session', payload, {
-			expiresIn: this.jwtExpiration,
+			expiresIn: this.jwtExpirationFor(rememberMe),
 		});
 	}
 
@@ -554,6 +566,7 @@ export class AuthService {
 				browserId,
 				jwtPayload.isEmbed,
 				embedCookieOverrides,
+				jwtPayload.rememberMe,
 			);
 		}
 
@@ -663,5 +676,13 @@ export class AuthService {
 	/** How many **seconds** is an issued JWT valid for. */
 	get jwtExpiration() {
 		return this.globalConfig.userManagement.jwtSessionDurationHours * Time.hours.toSeconds;
+	}
+
+	/** How many **seconds** is an issued JWT valid for, given the "remember me" choice. */
+	jwtExpirationFor(rememberMe?: boolean) {
+		const { jwtSessionDurationHours, rememberMeJwtSessionDurationHours } =
+			this.globalConfig.userManagement;
+		const hours = rememberMe ? rememberMeJwtSessionDurationHours : jwtSessionDurationHours;
+		return hours * Time.hours.toSeconds;
 	}
 }

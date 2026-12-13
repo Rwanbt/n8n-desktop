@@ -33,7 +33,7 @@ import {
 
 export type EmailOrLdapLoginIdAndPassword = Pick<
 	LoginRequestDto,
-	'emailOrLdapLoginId' | 'password'
+	'emailOrLdapLoginId' | 'password' | 'rememberMe'
 >;
 
 export type MfaCodeOrMfaRecoveryCode = Pick<LoginRequestDto, 'mfaCode' | 'mfaRecoveryCode'>;
@@ -53,6 +53,7 @@ const loading = ref(false);
 const showMfaView = ref(false);
 const emailOrLdapLoginId = ref('');
 const password = ref('');
+const rememberMe = ref(true);
 const reportError = ref(false);
 
 // SSO (SAML or OIDC) is the active login method: lead with it and keep the
@@ -157,6 +158,14 @@ const formConfig: IFormBoxConfig = reactive({
 				capitalize: true,
 			},
 		},
+		{
+			name: 'rememberMe',
+			initialValue: true,
+			properties: {
+				label: locale.baseText('auth.signin.rememberMe'),
+				type: 'checkbox',
+			},
+		},
 	],
 });
 
@@ -166,11 +175,22 @@ const onMFASubmitted = async (form: MfaCodeOrMfaRecoveryCode) => {
 		password: password.value,
 		mfaCode: form.mfaCode,
 		mfaRecoveryCode: form.mfaRecoveryCode,
+		rememberMe: rememberMe.value,
 	});
 };
 
 const onEmailPasswordSubmitted = async (form: EmailOrLdapLoginIdAndPassword) => {
+	rememberMe.value = form.rememberMe ?? rememberMe.value;
 	await login(form);
+};
+
+// `N8nFormInputs` drops falsy values from the submitted payload, so an unchecked
+// box arrives as `undefined`. Track the live value through the form's update
+// event and fall back to it when the field is missing.
+const onFormUpdate = (event: { name: string; value: unknown }) => {
+	if (event.name === 'rememberMe') {
+		rememberMe.value = Boolean(event.value);
+	}
 };
 
 const showLoginError = (error: unknown) => {
@@ -228,6 +248,7 @@ const login = async (form: LoginRequestDto) => {
 			password: form.password,
 			mfaCode: form.mfaCode,
 			mfaRecoveryCode: form.mfaRecoveryCode,
+			rememberMe: form.rememberMe ?? rememberMe.value,
 		});
 		loading.value = false;
 		await settingsStore.getSettings();
@@ -303,6 +324,7 @@ const onFormChanged = (toForm: string) => {
 const cacheCredentials = (form: EmailOrLdapLoginIdAndPassword) => {
 	emailOrLdapLoginId.value = form.emailOrLdapLoginId;
 	password.value = form.password;
+	rememberMe.value = form.rememberMe ?? true;
 };
 </script>
 
@@ -317,6 +339,7 @@ const cacheCredentials = (form: EmailOrLdapLoginIdAndPassword) => {
 					:sso-required="ssoRequired"
 					:default-expanded="isInternalAuthRequested"
 					@submit="onEmailPasswordSubmitted"
+					@update="onFormUpdate"
 					@sso-login="onSsoLogin"
 				/>
 			</AuthView>
@@ -326,6 +349,7 @@ const cacheCredentials = (form: EmailOrLdapLoginIdAndPassword) => {
 				:form-loading="loading"
 				data-test-id="signin-form"
 				@submit="onEmailPasswordSubmitted"
+				@update="onFormUpdate"
 			/>
 		</template>
 		<MfaView

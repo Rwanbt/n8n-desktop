@@ -43,6 +43,7 @@ const props = withDefaults(
 
 const emit = defineEmits<{
 	submit: [values: EmailOrLdapLoginIdAndPassword];
+	update: [value: { name: string; value: unknown }];
 	ssoLogin: [];
 }>();
 
@@ -186,6 +187,7 @@ const onSubmit = (values: unknown) => {
 							:event-bus="formBus"
 							:column-view="true"
 							@submit="onSubmit"
+							@update="emit('update', $event)"
 						/>
 					</div>
 					<div :class="$style.buttonsContainer">
