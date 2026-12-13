@@ -1,0 +1,6 @@
+node_modules/
+release/
+dist/
+*.log
+# le dépôt racine ignore package-lock.json (n8n utilise pnpm) ; ici npm est utilisé
+!package-lock.json

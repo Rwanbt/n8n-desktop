@@ -1,0 +1,52 @@
+name: 'Fork: Desktop app (Linux, Windows, macOS)'
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths:
+      - 'desktop/**'
+      - '.github/workflows/fork-desktop.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: Package (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Ensure the Electron runtime is present
+        run: node node_modules/electron/install.js
+
+      - name: Boot the app headlessly (Linux)
+        if: matrix.os == 'ubuntu-latest'
+        run: xvfb-run -a npx electron . --self-test --no-sandbox
+
+      - name: Build installers
+        run: npm run dist
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: n8n-desktop-${{ matrix.os }}
+          path: desktop/release/
+          if-no-files-found: warn
+          retention-days: 14
