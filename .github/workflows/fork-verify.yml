@@ -1,0 +1,57 @@
+name: 'Fork: Build on Linux, Windows, macOS'
+
+# CI légère propre au fork : les workflows amont utilisent les runners self-hosted
+# de n8n-io (blacksmith-*) qui n'existent pas ici. Celle-ci tourne sur les runners
+# GitHub hébergés pour vérifier réellement les trois systèmes.
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths:
+      - 'packages/**'
+      - 'pnpm-lock.yaml'
+      - '.github/workflows/fork-verify.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fork-verify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+
+      - name: Install pnpm
+        run: npm i -g pnpm@12.4.2
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build all packages
+        run: pnpm build
+        env:
+          NODE_OPTIONS: '--max-old-space-size=6144'
+
+      - name: Smoke test the CLI
+        run: node packages/cli/bin/n8n --version
+
+      - name: Run targeted tests
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          pnpm --filter @n8n/api-types exec vitest run src/dto/auth/__tests__/login-request.dto.test.ts
+          pnpm --filter @n8n/config exec vitest run src/configs/__tests__/user-management.config.test.ts
+          pnpm --filter n8n exec vitest run src/auth/__tests__/auth.service.test.ts
