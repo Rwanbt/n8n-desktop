@@ -5833,8 +5833,8 @@ importers:
         version: 3.25.2(zod@4.6.7)
     devDependencies:
       '@faker-js/faker':
-        specifier: ^8.0.2
-        version: 8.4.1
+        specifier: ^10.5.0
+        version: 10.6.0
       '@n8n/backend-test-utils':
         specifier: workspace:*
         version: link:../@n8n/backend-test-utils
@@ -7317,8 +7317,8 @@ importers:
         specifier: ^1.1.4
         version: 1.1.4
       '@faker-js/faker':
-        specifier: ^8.0.2
-        version: 8.4.1
+        specifier: ^10.5.0
+        version: 10.6.0
       '@iconify/json':
         specifier: 'catalog:'
         version: 2.2.488
@@ -13542,9 +13542,9 @@ packages:
   '@expressive-code/plugin-text-markers@0.44.3':
     resolution: {integrity: sha512-4Ae2xRSDV5kdWPsi40xWbOtoihbzM0zLVjQKkDAnD5KzFXl+6/kd+VhuWOlTRVaJ5cqGk++vCbAaf0MR1XbZlw==}
 
-  '@faker-js/faker@8.4.1':
-    resolution: {integrity: sha512-XQ3cU+Q8Uqmrbf2e0cIC/QN43sTBSC8KF12u29Mb47tWrt2hAgBXSgpZMj4Ao8Uk0iJcU99QsOCaIL8934obCg==}
-    engines: {node: ^14.17.0 || ^16.13.0 || >=18.0.0, npm: '>=6.14.13'}
+  '@faker-js/faker@10.6.0':
+    resolution: {integrity: sha512-3RQHgEtvL1Frl/d1cSreo7qhJ3Gk1OdNUai/CtZ8G+wYeRQnJih3s9xJ9/kgYekPQRdwgh0HXRPqMlzWGwivIQ==}
+    engines: {node: ^20.19.0 || ^22.13.0 || ^23.5.0 || >=24.0.0, npm: '>=10'}
 
   '@floating-ui/core@1.7.0':
     resolution: {integrity: sha512-FRdBLykrPPA6P76GGGqlex/e7fbe0F1ykgxHYNXQsH/iTEtjMj/f9bpY5oQqbjt5VgZvgz/uKXbGuROijh3VLA==}
@@ -32056,7 +32056,7 @@ snapshots:
     dependencies:
       '@expressive-code/core': 0.44.3
 
-  '@faker-js/faker@8.4.1': {}
+  '@faker-js/faker@10.6.0': {}
 
   '@floating-ui/core@1.7.0':
     dependencies:
